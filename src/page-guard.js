@@ -1,7 +1,9 @@
 (() => {
   // ===== Protected nodes =====
+  const wallFound = () => document.documentElement?.hasAttribute("data-uv-wall") ?? false;
+
   const isProtected = (node) =>
-    node === document.documentElement || node === document.head || node === document.body;
+    wallFound() && (node === document.documentElement || node === document.head || node === document.body);
 
   // ===== Removal guards =====
   const nativeRemoveChild = Node.prototype.removeChild;

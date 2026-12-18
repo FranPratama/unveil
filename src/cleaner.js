@@ -9,18 +9,19 @@
   const EDGE_SLACK = 4;
   const MAX_WALL_TEXT = 3000;
   const MAX_WALL_LINKS = 25;
-  const INTERACTION_GRACE_MS = 1500;
+  const BACKDROP_WINDOW_MS = 2000;
   const RESCAN_DELAYS = [300, 1500, 4000, 8000];
 
   // ===== State =====
   const hidden = new WeakSet();
   let wallFound = false;
-  let lastInteraction = -Infinity;
+  let lastTextWall = -Infinity;
+  let userInteracted = false;
   const pending = new Map();
   let frameRequested = false;
 
   for (const type of ["pointerdown", "keydown", "click"]) {
-    window.addEventListener(type, () => (lastInteraction = performance.now()), { capture: true, passive: true });
+    window.addEventListener(type, () => (userInteracted = true), { capture: true, passive: true });
   }
 
   // ===== Detection =====
@@ -50,9 +51,12 @@
     if (style.position !== "fixed" || !isVisible(style)) return false;
     const text = el.textContent ?? "";
     if (looksLikeContent(el, text)) return false;
-    if (asksToDisable(text)) return true;
-    const userJustActed = performance.now() - lastInteraction < INTERACTION_GRACE_MS;
-    return !userJustActed && coversViewport(el);
+    if (asksToDisable(text)) {
+      lastTextWall = performance.now();
+      return true;
+    }
+    const nearTextWall = performance.now() - lastTextWall < BACKDROP_WINDOW_MS;
+    return (!userInteracted || nearTextWall) && coversViewport(el);
   };
 
   // ===== Hiding =====
@@ -61,6 +65,7 @@
     el.classList.add("uv-hidden");
     el.style.setProperty("display", "none", "important");
     wallFound = true;
+    document.documentElement.setAttribute("data-uv-wall", "");
   };
 
   const keepHidden = (el) => {
