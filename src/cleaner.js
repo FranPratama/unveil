@@ -11,6 +11,9 @@
   const MAX_WALL_LINKS = 25;
   const BACKDROP_WINDOW_MS = 2000;
   const RESCAN_DELAYS = [300, 1500, 4000, 8000];
+  const IS_TOP = window.top === window;
+  const OBSERVE_OPTIONS = { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] };
+  const api = globalThis.browser ?? globalThis.chrome;
 
   // ===== State =====
   const hidden = new WeakSet();
@@ -56,7 +59,7 @@
       return true;
     }
     const nearTextWall = performance.now() - lastTextWall < BACKDROP_WINDOW_MS;
-    return (!userInteracted || nearTextWall) && coversViewport(el);
+    return IS_TOP && (!userInteracted || nearTextWall) && coversViewport(el);
   };
 
   // ===== Hiding =====
@@ -112,13 +115,25 @@
     return true;
   };
 
-  const checkTree = (root) => {
-    if (checkElement(root)) return true;
+  const scanRoot = (root) => {
     let found = false;
     for (const el of root.querySelectorAll("*")) {
-      if (checkElement(el)) found = true;
+      if (checkElement(el) || scanShadow(el)) found = true;
     }
     return found;
+  };
+
+  const scanShadow = (el) => {
+    const shadow = getShadow(el);
+    if (!shadow) return false;
+    watchShadow(shadow);
+    return scanRoot(shadow);
+  };
+
+  const checkTree = (root) => {
+    if (checkElement(root)) return true;
+    const inShadow = scanShadow(root);
+    return scanRoot(root) || inShadow;
   };
 
   const fullScan = () => {
@@ -155,13 +170,25 @@
     }
   });
 
+  // ===== Shadow DOM =====
+  const watchedRoots = new WeakSet();
+
+  function getShadow(el) {
+    try {
+      return api?.dom?.openOrClosedShadowRoot?.(el) ?? el.openOrClosedShadowRoot ?? el.shadowRoot ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  function watchShadow(root) {
+    if (watchedRoots.has(root)) return;
+    watchedRoots.add(root);
+    observer.observe(root, OBSERVE_OPTIONS);
+  }
+
   // ===== Start =====
-  observer.observe(document, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["style", "class"]
-  });
+  observer.observe(document, OBSERVE_OPTIONS);
 
   const start = () => {
     fullScan();

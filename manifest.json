@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Unveil",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Removes anti-adblock walls, restores scrolling, text selection and right-click.",
   "permissions": ["storage", "scripting"],
   "host_permissions": ["<all_urls>"],

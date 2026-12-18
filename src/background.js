@@ -75,6 +75,7 @@ async function registerScripts() {
       js: ["src/page-guard.js"],
       matches: ["<all_urls>"],
       excludeMatches,
+      allFrames: true,
       runAt: "document_start",
       world: "MAIN"
     },
@@ -84,6 +85,7 @@ async function registerScripts() {
       css: ["src/cleaner.css"],
       matches: ["<all_urls>"],
       excludeMatches,
+      allFrames: true,
       runAt: "document_start"
     }
   ]);
