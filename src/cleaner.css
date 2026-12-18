@@ -1,0 +1,24 @@
+/* ===== Walls ===== */
+.uv-hidden {
+  display: none !important;
+}
+
+/* ===== Scroll ===== */
+html.uv-scroll,
+body.uv-scroll {
+  overflow: auto !important;
+  overflow-y: auto !important;
+  pointer-events: auto !important;
+}
+
+/* ===== Blur ===== */
+.uv-unblur {
+  -webkit-filter: none !important;
+  filter: none !important;
+}
+
+/* ===== Selection ===== */
+body {
+  -webkit-user-select: auto !important;
+  user-select: auto !important;
+}

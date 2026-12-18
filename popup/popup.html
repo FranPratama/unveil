@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Unveil</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- ===== Header ===== -->
+  <header>
+    <img src="../icons/icon48.png" alt="" width="24" height="24">
+    <h1>Unveil</h1>
+  </header>
+
+  <!-- ===== Site toggle ===== -->
+  <main>
+    <p id="host" class="host">…</p>
+    <label class="row" id="toggle-row">
+      <span>Enabled on this site</span>
+      <input type="checkbox" id="toggle" role="switch" disabled>
+    </label>
+    <p id="status" class="status"></p>
+    <button id="reload" type="button" hidden>Reload page to apply</button>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
